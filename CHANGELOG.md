@@ -4,6 +4,10 @@ All notable changes to ReVine for X. Versions follow `x-swipe/manifest.json`.
 
 ## Unreleased
 
+## 1.11.2 — 2026-12-21
+
+- Extension icon is now a white tile with a black R, so it stays visible on dark toolbars (such as Vivaldi's) as well as light ones.
+
 ## 1.11.1 — 2026-12-21
 
 - New extension icon: ReVine's own "R" with a vine curl. (The sidebar keeps the Vine logo.)
