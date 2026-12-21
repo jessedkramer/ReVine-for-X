@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ReVine for X",
-  "version": "1.11.0",
+  "version": "1.11.1",
   "description": "A clean, full-screen, swipeable video feed for X. Not affiliated with X Corp; Vine and the Vine logo are trademarks of X Corp.",
   "homepage_url": "https://github.com/jessedkramer/ReVine-for-X",
   "icons": {

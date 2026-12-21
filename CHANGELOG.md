@@ -4,6 +4,11 @@ All notable changes to ReVine for X. Versions follow `x-swipe/manifest.json`.
 
 ## Unreleased
 
+## 1.11.1 — 2026-12-21
+
+- New extension icon: ReVine's own "R" with a vine curl. (The sidebar keeps the Vine logo.)
+- README: launch trailer at the top.
+
 ## 1.11.0 — 2026-12-21
 
 - Extension icons for the browser's toolbar and extensions page.
