@@ -47,11 +47,14 @@ and works in Chrome, Edge, Brave, Vivaldi, Opera and other Chromium browsers.
 
 1. Download **`ReVine-for-X-<version>.zip`** from the
    [latest release](https://github.com/jessedkramer/ReVine-for-X/releases/latest) and unzip it.
-   (Or clone this repository.)
+   Use this release zip, not GitHub's green **Code → Download ZIP** button.
 2. Open your browser's extensions page, for example `chrome://extensions`,
    `edge://extensions`, `brave://extensions` or `vivaldi://extensions`.
 3. Turn on **Developer mode**.
-4. Click **Load unpacked** and choose the unzipped folder (the one that contains `manifest.json`).
+4. Click **Load unpacked** and choose the unzipped `ReVine-for-X-<version>` folder.
+   Downloaded the whole repository instead (Code → Download ZIP, or `git clone`)? Then choose its
+   **`x-swipe`** folder: that is where `manifest.json` is. Choosing the top folder gives
+   "Manifest file is missing or unreadable".
 5. Open [x.com](https://x.com) and click **ReVine** in the sidebar.
 
 **Updating:** download the new release, replace the folder, and click the reload
