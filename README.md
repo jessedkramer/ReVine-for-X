@@ -12,6 +12,10 @@ full-screen, swipeable feed — with the post and its comments right beside it.
 [**Download the latest release**](https://github.com/jessedkramer/ReVine-for-X/releases/latest) ·
 [Install](#install) · [How it works](#how-it-works) · [Contributing](CONTRIBUTING.md)
 
+<a href="https://x.com/jessekramer/status/2135135377564242143"><img src="docs/trailer.jpg" alt="Watch the ReVine for X trailer" width="820"></a>
+
+<sub>▶ [Watch the trailer on X](https://x.com/jessekramer/status/2135135377564242143) · [download it (MP4)](docs/trailer.mp4)</sub>
+
 <img src="docs/cover.jpg" alt="ReVine for X: a full-screen video with the post and replies beside it" width="820">
 
 </div>
@@ -86,7 +90,7 @@ x-swipe/            the extension (load this folder in your browser)
   logo.svg          sidebar logo
   icons/            extension icons
   NOTICE.md         trademark notice
-docs/               images for this README
+docs/               README images and the trailer
 ```
 
 ## Privacy

@@ -1,4 +1,5 @@
 trailer/
 *.mp4
+!docs/trailer.mp4
 .claude/
 .DS_Store
