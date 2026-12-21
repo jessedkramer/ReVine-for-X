@@ -1,7 +1,7 @@
-// Draait in de pagina zelf (world: MAIN), want alleen daar kunnen we X's eigen
-// schrijfacties op de ondertitels tegenhouden. X zet de cue-positie constant
-// opnieuw (vaak bovenin); binnen ReVine negeren we dat en zetten we de
-// ondertitel op de onderste regel van het echte beeld.
+// Runs in the page itself (world: MAIN), because only there can we stop X's own
+// writes to the caption cues. X keeps resetting the cue position (often to the
+// top); inside ReVine we ignore that and put the caption on the bottom line of
+// the actual picture.
 (() => {
   if (typeof VTTCue === 'undefined') return;
   const on = () => document.documentElement.classList.contains('xloops-on');
@@ -24,8 +24,8 @@
     if (d && d.get.call(cue) !== value) d.set.call(cue, value);
   };
 
-  // Regels van onderen tellen; bij een liggende video met zwarte balken een paar
-  // regels hoger, zodat de tekst in het beeld staat en niet in de balk.
+  // Count lines from the bottom; for a landscape video with black bars, a few lines
+  // higher, so the text sits in the picture and not in the bar.
   function place(video) {
     const w = video.clientWidth, h = video.clientHeight;
     if (!w || !h || !video.videoWidth) return;

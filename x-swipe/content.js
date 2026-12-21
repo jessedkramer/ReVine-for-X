@@ -1,7 +1,10 @@
-// ReVine: voegt een "Vine"-item toe aan de zijbalk van X dat X's eigen
-// verticale videofeed (/<user>/status/<id>/mediaviewer) opent, en geeft die feed
-// een rustigere, Douyin-achtige stijl. Instellingen staan in X's eigen
-// Settings-venster (de "…"-knop rechtsboven in de feed).
+// ReVine for X: adds a "ReVine" item to X's sidebar that opens X's own vertical
+// video feed (/<user>/status/<id>/mediaviewer), and gives that feed a calmer,
+// TikTok-style look. Settings live in X's own settings menu (the "…" button at
+// the top right of the feed).
+//
+// Everything here works on X's existing page; ReVine makes no network requests
+// of its own. Internal names use the prefix "xloops", from an early project name.
 
 (() => {
   const ITEM_ID = 'xloops-nav-item';
@@ -23,19 +26,19 @@
   const LOOP_LABEL = { nl: 'Video herhalen', de: 'Video wiederholen', fr: 'Lire en boucle', es: 'Repetir vídeo' };
 
   const isViewer = () => location.pathname.endsWith('/mediaviewer');
-  // Een popup als "Citeren" verandert de URL, maar de feed blijft eronder open staan.
+  // A popup such as "Quote" changes the URL, but the feed stays open underneath.
   const isOn = () => isViewer() || !!document.querySelector(VIEWER + ' .snap-start video');
-  let loopOn = localStorage.getItem(LOOP_KEY) !== 'false'; // standaard aan, zoals Vine
+  let loopOn = localStorage.getItem(LOOP_KEY) !== 'false'; // on by default, like Vine
 
-  // Zijbalk-logo: logo.png als je die in de map zet, anders logo.svg.
-  // Alleen de vorm telt (transparante achtergrond): de kleur wordt die van X.
+  // Sidebar logo: logo.png if you put one in the folder, otherwise logo.svg.
+  // Only the shape matters (transparent background): it takes X's text colour.
   const setLogo = (file) => document.documentElement.style.setProperty(
     '--xloops-logo-url', 'url("' + chrome.runtime.getURL(file) + '")'
   );
   setLogo('logo.svg');
   fetch(chrome.runtime.getURL('logo.png')).then((r) => r.ok && setLogo('logo.png')).catch(() => {});
 
-  // ================= Navigatie =================
+  // ================= Navigation =================
   function spaNavigate(path) {
     if (location.pathname === path) return;
     history.pushState({}, '', path);
@@ -77,7 +80,7 @@
     }, 300);
   }
 
-  // ================= Zijbalk-item =================
+  // ================= Sidebar item =================
   function injectNavItem() {
     const nav = document.querySelector('nav[aria-label="Primary"]');
     if (!nav || nav.querySelector('#' + ITEM_ID)) return;
@@ -91,7 +94,7 @@
     item.setAttribute('aria-label', 'ReVine');
     for (const a of ['aria-current', 'data-status', 'data-base-ui-tooltip-trigger']) item.removeAttribute(a);
     item.classList.remove('active');
-    // X heeft per item een outline- en een gevuld icoon; vervang door één logo.
+    // X has an outline and a filled icon per item; replace both with one logo.
     item.querySelectorAll('svg').forEach((svg, i) => {
       if (i === 0) svg.outerHTML = '<span class="xloops-logo"></span>';
       else svg.parentElement?.remove();
@@ -109,7 +112,7 @@
     home?.nextSibling ? nav.insertBefore(item, home.nextSibling) : nav.appendChild(item);
   }
 
-  // ================= "Video herhalen" in X's Settings-venster =================
+  // ================= "Loop video" in X's settings menu =================
   function setLoop(on) {
     loopOn = on;
     localStorage.setItem(LOOP_KEY, String(on));
@@ -129,14 +132,14 @@
 
   function injectLoopSetting() {
     for (const dialog of document.querySelectorAll('[role="dialog"]')) {
-      // Het menu van de drie puntjes: post-opties bovenaan, video-opties eronder.
+      // The "…" menu: post options at the top, video options below.
       const speed = dialog.querySelector('li:has(svg[data-icon="icon-play-speed-circle"])');
       if (speed) {
         dialog.classList.add('xloops-menu');
         speed.classList.add('xloops-menu-split');
       }
       if (dialog.querySelector('.xloops-setting')) continue;
-      // De "Auto-advance"-regel herkennen we aan het icoon, los van de taal.
+      // The "Auto-advance" row is found by its icon, so it works in any language.
       const auto = [...dialog.querySelectorAll('li')].find(
         (li) => li.querySelector('[role="switch"]') && li.querySelector('svg[data-icon="icon-play-circle"]')
       );
@@ -164,7 +167,7 @@
     }
   }
 
-  // ================= Feed-stijl =================
+  // ================= Feed styling =================
   function currentSlide(viewer) {
     const y = innerHeight / 2;
     for (const slide of viewer.querySelectorAll('.snap-start')) {
@@ -174,9 +177,9 @@
     return null;
   }
 
-  // X's eigen volgknop voor de maker van deze slide: "Follow @x" als je nog niet
-  // volgt, "Following @x" / "Unfollow @x" als je al volgt. Eerst in de slide, dan
-  // in het zijpaneel (dat bestaat ook als het is ingeklapt).
+  // X's own follow button for this slide's author: "Follow @x" if you don't follow
+  // them yet, "Following @x" / "Unfollow @x" if you do. First in the slide, then in
+  // the side panel (which exists even when collapsed).
   const FOLLOW_RE = /^(Follow|Following|Unfollow) @/;
   function followButton(slide) {
     const handle = profileLink(slide)?.getAttribute('href')?.slice(1);
@@ -187,7 +190,7 @@
     if (!slide.classList.contains('xloops-current')) return null;
     return [...document.querySelectorAll(PANEL + ' button[aria-label]')].find(match) || null;
   }
-  const followed = new Set(); // handles die je in deze sessie via het plusje volgde
+  const followed = new Set(); // handles you followed with the plus button in this session
 
   function profileLink(slide) {
     return [...slide.querySelectorAll('a[href]')].find(
@@ -195,9 +198,9 @@
     );
   }
 
-  // Het bijschrift (auteur, tekst, "From …") is een laag onderaan over de video.
-  // We markeren die laag zodat styles.css hem kan verbergen zolang X's eigen
-  // tweetpaneel rechts open is: daar staat dezelfde informatie al.
+  // The caption (author, text, "From …") is a layer at the bottom of the video.
+  // We mark it so styles.css can hide it while X's own post panel is open on the
+  // right: the same information is already there.
   function markCaption(slide) {
     if (slide.querySelector('.xloops-caption')) return;
     let el = profileLink(slide);
@@ -209,8 +212,8 @@
     if (el && el !== slide) el.classList.add('xloops-caption');
   }
 
-  // ---- X's eigen tweetpaneel rechts ("View post" / "Hide post") ----
-  // Herkend aan het pijlicoon, zodat het in elke taal werkt.
+  // ---- X's own post panel on the right ("View post" / "Hide post") ----
+  // Found by its arrow icon, so it works in any language.
   const PANEL_KEY = 'xloops-panel';
   const visible = (el) => !!el && el.getBoundingClientRect().width > 0;
   const panelButton = (viewer, dir) =>
@@ -218,7 +221,7 @@
       (b) => b.querySelector('svg[data-icon="icon-double-chevron-' + dir + '"]') && visible(b)
     );
 
-  // Onthoud of je het paneel zelf open of dicht hebt gezet.
+  // Remember whether you opened or closed the panel yourself.
   document.addEventListener('click', (e) => {
     const btn = e.target.closest?.('button');
     if (!btn || !btn.closest(VIEWER)) return;
@@ -226,8 +229,8 @@
     if (btn.querySelector('svg[data-icon="icon-double-chevron-right"]')) localStorage.setItem(PANEL_KEY, 'closed');
   }, true);
 
-  // Neemt X's eigen deel-icoon (papieren vliegtuigje) uit de knoppenbalk van de
-  // feed over en zet het als CSS-masker klaar voor de deelknoppen in het paneel.
+  // Takes X's own share icon (paper plane) from the feed's button rail and sets it
+  // up as a CSS mask for the share buttons in the panel.
   let shareIconSet = false;
   function setShareIcon(viewer) {
     if (shareIconSet) return;
@@ -238,7 +241,7 @@
     copy.removeAttribute('class');
     copy.removeAttribute('style');
     if (!copy.getAttribute('viewBox')) copy.setAttribute('viewBox', '0 0 24 24');
-    // Als masker telt alleen de vorm: currentColor wordt zwart, "none" blijft leeg.
+    // As a mask only the shape matters: currentColor becomes black, "none" stays empty.
     const markup = copy.outerHTML.replace(/currentColor/g, '#000');
     document.documentElement.style.setProperty(
       '--xloops-share-icon', 'url("data:image/svg+xml,' + encodeURIComponent(markup) + '")'
@@ -247,7 +250,7 @@
   }
 
   let panelAutoOpened = false;
-  // "Discover more" onder de reacties: dat kopje en alles erna verbergen.
+  // "Discover more" below the replies: hide that heading and everything after it.
   function hideDiscover(side) {
     if (side.querySelector('.xloops-discover')) return;
     const heading = [...side.querySelectorAll('h1, h2, h3, span, div')].find(
@@ -264,9 +267,9 @@
     item.classList.add('xloops-discover');
   }
 
-  // Sorteren (Relevant / Recent / Likes) blijft X's eigen dropdown. Tijdens het
-  // wisselen laadt X de reacties opnieuw; de lijst krimpt dan even en alles
-  // verspringt. We houden de hoogte vast tot de nieuwe reacties er staan.
+  // Sorting (Relevant / Recent / Likes) stays X's own dropdown. When you switch,
+  // X reloads the replies; the list briefly shrinks and everything jumps. We hold
+  // the height until the new replies are in.
   const SORT_RE = /^(Relevant|Most relevant|Recent|Most recent|Likes|Most liked)$/i;
   document.addEventListener('click', (e) => {
     if (!isOn()) return;
@@ -282,7 +285,7 @@
     list.style.minHeight = list.offsetHeight + 'px';
     const started = Date.now();
     const release = setInterval(() => {
-      // alleen vlak na het wisselen terugzetten, daarna mag je zelf scrollen
+      // restore only right after switching; after that you can scroll freely
       if (scroller && Date.now() - started < 1200 && scroller.scrollTop !== top) scroller.scrollTop = top;
       const loading = list.querySelector('[role="progressbar"], [aria-busy="true"], .animate-pulse');
       if ((!loading && Date.now() - started > 400) || Date.now() - started > 4000) {
@@ -296,8 +299,8 @@
     const open = !!panelButton(viewer, 'right');
     viewer.classList.toggle('xloops-panel', open);
 
-    // Het zijpaneel van X (tweet + reacties). Vroeger zochten we "een kind met een
-    // section", maar dat raakte soms de videokolom en blokkeerde scrollen en toetsen.
+    // X's side panel (post + replies). We used to look for "a child with a section",
+    // but that sometimes hit the video column and blocked scrolling and keys.
     for (const el of viewer.querySelectorAll('.xloops-side')) {
       if (!el.matches(PANEL)) el.classList.remove('xloops-side');
     }
@@ -305,7 +308,7 @@
     if (side) {
       side.classList.add('xloops-side');
 
-      // Scrollen en pijltjestoetsen in het paneel niet doorgeven aan de videofeed.
+      // Don't pass scrolling and arrow keys inside the panel on to the video feed.
       if (!side.dataset.xloopsIsolated) {
         side.dataset.xloopsIsolated = '1';
         for (const type of ['wheel', 'touchmove', 'keydown']) {
@@ -313,12 +316,12 @@
         }
       }
 
-      // Deelknop: hetzelfde papieren-vliegtuigje als X in de mediaviewer gebruikt (CSS).
+      // Share button: the same paper plane X uses in the media viewer (CSS).
       setShareIcon(viewer);
 
       hideDiscover(side);
 
-      // Blauwe links (mentions, hashtags, URL's) markeren; CSS maakt ze wit.
+      // Mark blue links (mentions, hashtags, URLs); CSS makes them white.
       for (const a of side.querySelectorAll('a:not([data-xloops-link])')) {
         a.dataset.xloopsLink = '1';
         if (getComputedStyle(a).color === 'rgb(29, 155, 240)') a.classList.add('xloops-bluelink');
@@ -346,12 +349,12 @@
       avatar.addEventListener('click', (e) => {
         if (e.target.closest('.xloops-follow')) return;
         e.preventDefault();
-        profileLink(slide)?.click(); // X's eigen link, zodat de router het afhandelt
+        profileLink(slide)?.click(); // X's own link, so its router handles it
       });
       avatar.querySelector('.xloops-follow').addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        // Plusje: volgen. Vinkje: X's eigen knop, die vraagt of je wilt ontvolgen.
+        // Plus: follow. Check mark: X's own button, which asks whether to unfollow.
         const btn = followButton(slide);
         const handle = profileLink(slide)?.getAttribute('href')?.slice(1);
         if (!btn) return;
@@ -373,7 +376,7 @@
     const handle = link.getAttribute('href').slice(1).toLowerCase();
     const label = btn?.getAttribute('aria-label') || '';
     const isFollowing = /^(Following|Unfollow) @/.test(label) || (!btn && followed.has(handle));
-    plus.hidden = !btn && !isFollowing; // eigen post: geen knopje
+    plus.hidden = !btn && !isFollowing; // your own post: no button
     const state = isFollowing ? 'following' : 'follow';
     if (plus.dataset.state !== state) {
       plus.dataset.state = state;
@@ -382,7 +385,7 @@
     plus.setAttribute('aria-label', label || (isFollowing ? 'Following @' + handle : 'Follow @' + handle));
   }
 
-  // Ondertiteling: zie captions.js (draait in de pagina zelf).
+  // Captions: see captions.js (runs in the page itself).
 
   function decorateViewer() {
     const viewer = document.querySelector(VIEWER);
@@ -402,9 +405,9 @@
       if (video.loop !== loopOn) video.loop = loopOn;
     }
 
-    // X verbergt na een paar seconden de bediening en maakt die dan ook onklikbaar
-    // (inert). De knoppen bovenin en de voortgangsbalk blijven bij ons staan, dus
-    // moeten ze ook klikbaar blijven; anders valt een klik door naar de video.
+    // After a few seconds X hides its controls and makes them unclickable (inert).
+    // We keep the top buttons and the progress bar visible, so they must stay
+    // clickable too; otherwise a click falls through to the video.
     for (const el of viewer.querySelectorAll('.snap-start [inert]')) el.removeAttribute('inert');
 
     const current = currentSlide(viewer);
@@ -421,19 +424,18 @@
     }
   }
 
-  // ================= Tikken: één tik = pauze/afspelen, dubbeltik = like =================
-  // X pauzeert bij elke klik op de video (met een eigen pauze-icoon). Bij een dubbeltik
-  // zou de video dus pauzeren en weer starten. Daarom houden we een losse tik heel even
-  // vast: komt er geen tweede tik, dan geven we hem alsnog door aan X; komt die wel,
-  // dan wordt het een like met hartje en merkt X er niets van.
+  // ================= Taps: one tap = pause/play, double tap = like =================
+  // X pauses on every click on the video, so a double click would pause and resume.
+  // We handle taps ourselves: the first tap pauses at once; if a second tap follows
+  // within 300 ms, the pause is undone and the post is liked, with a heart.
   let tapTimer = null;
 
   function tapArea(e) {
     if (!isOn()) return null;
     const slide = e.target.closest?.('.snap-start');
     if (!slide || !slide.closest(VIEWER)) return null;
-    // Niet op knoppen, links, de bedieningsbalk of het bijschrift
-    // (wel op X's onzichtbare knop over de hele video).
+    // Not on buttons, links, the control bar or the caption
+    // (but yes on X's invisible button that covers the whole video).
     const hit = e.target.closest('button, a, [role="slider"], [aria-label="Seek slider"], .xloops-rail, [aria-label="Video controls"], .xloops-caption');
     if (hit && !(hit.matches('button.absolute.inset-0'))) return null;
     return slide;
@@ -452,22 +454,22 @@
       box.appendChild(heart);
       setTimeout(() => heart.remove(), 950);
     }
-    // Alleen liken, nooit un-liken: een al gelikete post blijft geliket.
+    // Only like, never unlike: a post you already liked stays liked.
     const btn = [...slide.querySelectorAll('.x-engagement-button[aria-label]')].find((b) =>
       /\bLike$/.test(b.getAttribute('aria-label'))
     );
     btn?.click();
   }
 
-  // X reageert op pointerdown/pointerup. Die vangen we op het video-oppervlak af:
-  // een losse tik pauzeert, een dubbeltik liket.
+  // X reacts to pointerdown/pointerup. We intercept them on the video surface:
+  // a single tap pauses, a double tap likes.
   let down = null;
 
   const PLAY_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8"/></svg>';
   const PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>';
 
-  // Eén tik: video zelf pauzeren of afspelen, met een korte flits midden in beeld.
-  // (X's eigen tik werkt niet als X de bediening net heeft "verborgen".)
+  // One tap: pause or play the video ourselves, with a short flash in the centre.
+  // (X's own tap does nothing while X has just "hidden" its controls.)
   function togglePlay(slide, quiet) {
     const video = slide.querySelector('video');
     if (!video) return;
@@ -503,11 +505,11 @@
     const start = down;
     down = null;
     swallow(e);
-    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return; // geen tik
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) return; // not a tap
     const slide = start.target.closest('.snap-start');
     if (!slide) return;
-    // Eerste tik pauzeert meteen (net zo snel als spatie). Komt er binnen 300ms
-    // een tweede tik, dan was het een dubbeltik: pauze terugdraaien en liken.
+    // The first tap pauses at once (as fast as Space). If a second tap comes within
+    // 300 ms it was a double tap: undo the pause and like.
     if (tapTimer) {
       clearTimeout(tapTimer);
       tapTimer = null;
@@ -525,7 +527,7 @@
     }, true);
   }
 
-  // ================= Toetsenbord en scrollen =================
+  // ================= Keyboard and scrolling =================
   const typing = (el) => !!el?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
   const inPanelOrDialog = (el) => !!el?.closest?.(PANEL + ', [role="dialog"], [role="menu"]');
 
@@ -534,9 +536,9 @@
     return viewer && currentSlide(viewer);
   }
 
-  // Naar de volgende (1) of vorige (-1) video.
-  // Tijdens een lopende sprong tellen we verder vanaf het doel, zodat snel
-  // twee keer drukken ook echt twee video's verder gaat.
+  // Go to the next (1) or previous (-1) video.
+  // During a jump we count on from its target, so pressing twice quickly really
+  // moves two videos.
   let goTarget = null, goTime = 0;
   function go(dir) {
     const viewer = document.querySelector(VIEWER);
@@ -549,7 +551,7 @@
     goTarget = target || null;
     goTime = Date.now();
     if (!target) return;
-    // scrollIntoView doet niets in X's snap-feed; de scroller zelf verschuiven wel.
+    // scrollIntoView does nothing in X's snap feed; scrolling the scroller itself works.
     const scroller = cur.parentElement.closest('.snap-y') || cur.parentElement;
     const top = scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
     scroller.scrollTo({ top, behavior: 'smooth' });
@@ -557,7 +559,7 @@
 
   window.addEventListener('keydown', (e) => {
     if (!isOn() || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
-    if (document.querySelector('[role="dialog"]')) return; // menu of popup open
+    if (document.querySelector('[role="dialog"]')) return; // a menu or popup is open
     if (e.key === 'Escape') {
       swallow(e);
       leaveReVine();
@@ -567,9 +569,9 @@
         const slide = currentOf();
         if (slide) togglePlay(slide);
       }
-      e.target?.blur?.(); // focus niet op een knop laten staan
+      e.target?.blur?.(); // don't leave focus on a button
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      if (inPanelOrDialog(e.target)) return; // in de reacties scrollen
+      if (inPanelOrDialog(e.target)) return; // scrolling the replies
       swallow(e);
       go(e.key === 'ArrowDown' ? 1 : -1);
     }
@@ -578,8 +580,8 @@
     if (isOn() && e.code === 'Space' && !typing(e.target) && !document.querySelector('[role="dialog"]')) swallow(e);
   }, true);
 
-  // Scrollwiel / trackpad: één video per beweging. Na een sprong negeren we de
-  // rest van de beweging (trackpad-naloop) tot het wiel even stil is.
+  // Mouse wheel / trackpad: one video per gesture. After a jump we ignore the rest
+  // of the gesture (trackpad momentum) until the wheel is briefly idle.
   let wheelLock = false, wheelIdle = null, wheelSum = 0;
   window.addEventListener('wheel', (e) => {
     if (!isOn() || e.ctrlKey) return;
@@ -598,8 +600,8 @@
     }
   }, { capture: true, passive: false });
 
-  // ================= Sluiten en picture-in-picture =================
-  // De pagina waar je was voordat je ReVine opende; sluiten brengt je daar terug.
+  // ================= Closing and picture-in-picture =================
+  // The page you were on before opening ReVine; closing takes you back there.
   const PREV_KEY = 'xloops-prev';
   const backTarget = () => sessionStorage.getItem(PREV_KEY) || '/home';
 
@@ -607,8 +609,8 @@
     spaNavigate(backTarget());
   }
 
-  // Sluitknop linksboven: niet X's "terug" (dat stapt door alle bekeken video's),
-  // maar in één keer naar waar je vandaan kwam.
+  // Close button (top left): not X's "back" (which steps through every video you
+  // watched), but straight back to where you came from.
   window.addEventListener('click', (e) => {
     if (!isOn()) return;
     const btn = e.target.closest?.('button');
@@ -626,9 +628,9 @@
     /picture/i.test(btn.getAttribute('aria-label') || '') ||
     !!btn.querySelector('svg[data-icon*="pip"], svg[data-icon*="picture"]');
 
-  // PiP: de video zelf verhuist (met behoud van afspelen) naar een eigen plekje
-  // buiten X's viewer, gaat zwevend verder en jij gaat terug naar je pagina.
-  // Vergroot je hem weer ("terug naar tabblad"), dan open je ReVine op die video.
+  // PiP: the video element itself moves (still playing) to a holder outside X's
+  // viewer and keeps playing in the floating window while you go back to your page.
+  // "Back to tab" reopens ReVine on that video.
   let pip = null; // { video, holder, path }
   let pendingSeek = null; // { path, time }
 
@@ -652,7 +654,7 @@
     pip = { video, holder, path, at: Date.now() };
     video.addEventListener('leavepictureinpicture', () => {
       if (pip?.video !== video) return;
-      // "Terug naar tabblad" laat de video doorspelen; het kruisje pauzeert hem.
+      // "Back to tab" keeps the video playing; the close button pauses it.
       const back = !video.paused;
       const time = video.currentTime;
       stopPip(true);
@@ -675,7 +677,7 @@
     holder.remove();
   }
 
-  // Na terugkeer uit PiP: verder vanaf hetzelfde moment.
+  // After returning from PiP: continue from the same moment.
   function applyPendingSeek(viewer) {
     if (!pendingSeek || location.pathname !== pendingSeek.path) return;
     const video = currentSlide(viewer)?.querySelector('video');
@@ -685,18 +687,18 @@
     pendingSeek = null;
   }
 
-  // ================= Hoofdlus =================
+  // ================= Main loop =================
   function tick() {
     injectNavItem();
     const on = isOn();
     if (!on) {
-      panelAutoOpened = false; // volgende keer de feed openen: paneel weer openen
+      panelAutoOpened = false; // next time the feed opens, open the panel again
       sessionStorage.setItem(PREV_KEY, location.pathname + location.search);
     }
     document.documentElement.classList.toggle('xloops-on', on);
     if (on) {
-      // ReVine weer zelf geopend terwijl PiP speelt (niet vlak na het starten,
-      // als X de viewer nog aan het afbreken is): zwevende video stoppen.
+      // ReVine reopened while PiP is playing (not right after starting it, while X
+      // is still tearing down the viewer): stop the floating video.
       if (pip && !pendingSeek && isViewer() && Date.now() - pip.at > 1500) stopPip();
       decorateViewer();
       const viewer = document.querySelector(VIEWER);
@@ -715,7 +717,7 @@
     });
   };
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
-  setInterval(schedule, 400); // scrollen veroorzaakt niet altijd DOM-mutaties
+  setInterval(schedule, 400); // scrolling does not always cause DOM mutations
 
   tick();
   waitForVideoAndOpen();

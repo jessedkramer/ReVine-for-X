@@ -1,8 +1,10 @@
-/* ReVine: een rustigere, Douyin-achtige stijl voor X's eigen videofeed.
-   Alles in de feed hangt onder html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) (alleen actief op /mediaviewer).
-   Bewust geen eigen accentkleur: wit, zwart en de kleuren die X zelf gebruikt. */
+/* ReVine for X: a calmer, TikTok-style look for X's own video feed.
+   Everything in the feed is scoped under html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video))
+   (active only on /mediaviewer). Deliberately no accent colour of our own: white, black
+   and the colours X already uses.
+   Note: the internal "xloops" prefix is a leftover from an early project name. */
 
-/* ================= Zijbalk-icoon ================= */
+/* ================= Sidebar icon ================= */
 .xloops-logo {
   display: block;
   width: 26px;
@@ -12,7 +14,7 @@
   mask: var(--xloops-logo-url) center / contain no-repeat;
 }
 
-/* ================= Achtergrond ================= */
+/* ================= Background ================= */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 {
   background: #000 !important;
 }
@@ -25,7 +27,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   background-position: center;
   filter: blur(60px) saturate(1.1) brightness(0.35);
   transform: scale(1.15);
-  z-index: -1; /* de viewer is fixed en dus een eigen stapellaag */
+  z-index: -1; /* the viewer is fixed, so it is its own stacking context */
   pointer-events: none;
 }
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 .bg-black:not(:has(> video)) {
@@ -33,7 +35,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
 }
 
 /* ================= Video ================= */
-/* De voortgangsbalk blijft dun zichtbaar en wordt dikker bij hover. */
+/* The progress bar stays visible as a thin line and grows on hover. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) [aria-label="Video controls"] [role="group"][aria-label] {
   --scrubber-track-height: 2px;
 }
@@ -41,19 +43,19 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .snap-star
   --scrubber-track-height: 4px;
 }
 
-/* ================= Bijschrift van de video af =================
-   Zolang X's eigen tweetpaneel rechts open is (tweet + reacties), staat daar
-   al alle informatie. Dan tonen we op de video alleen nog de video zelf. */
+/* ================= No caption over the video =================
+   While X's own post panel on the right is open (post + replies), all of that
+   information is already there, so the video shows only the video. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-panel .xloops-caption {
   display: none !important;
 }
-/* Met het paneel open staan like/repost/enz. al in het paneel: knoppenbalk weg. */
+/* With the panel open, like/repost/etc. are already in the panel: hide the button rail. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-panel div:has(> .xloops-rail) {
   display: none !important;
 }
 
-/* ================= Tweet- en reactiepaneel rechts =================
-   X's eigen paneel, maar als zwevende glazen kaart over de vervaagde achtergrond. */
+/* ================= Post and replies panel (right) =================
+   X's own panel, restyled as a floating glass card over the blurred background. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden > div {
   padding: 12px 12px 12px 0;
   box-sizing: border-box;
@@ -81,22 +83,22 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden * {
   scrollbar-width: none;
 }
-/* Hoofd-tweet bovenaan iets meer lucht en een eigen vlak. */
+/* The main post at the top gets a little more room and its own surface. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child {
   background: rgba(255, 255, 255, 0.03);
 }
-/* Geen X-blauw voor links, mentions en hashtags: wit met een subtiele onderstreping. */
+/* No X blue for links, mentions and hashtags: white with a subtle underline. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden .xloops-bluelink {
   color: #fff !important;
   text-decoration: underline;
   text-decoration-color: rgba(255, 255, 255, 0.3);
   text-underline-offset: 3px;
 }
-/* Scrollen in het paneel blijft in het paneel. */
+/* Scrolling inside the panel stays inside the panel. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden .w-full {
   overscroll-behavior: contain;
 }
-/* Geen Grok-knop en geen blauwe hover-vlakken in de kaart. */
+/* No Grok button and no blue hover backgrounds in the card. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden button:has(svg[data-icon="icon-logo-grok"]) {
   display: none !important;
 }
@@ -107,7 +109,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   background: rgba(255, 255, 255, 0.08) !important;
 }
 
-/* ---- Hoofd-tweet: tijd, datum, views en tellers rustiger ---- */
+/* ---- Main post: quieter time, date, views and counters ---- */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child article .text-secondary.flex.shrink {
   font-size: 13px;
   color: rgba(255, 255, 255, 0.45) !important;
@@ -139,15 +141,15 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   font-size: 13px;
   font-weight: 600;
 }
-/* "Relevant"-sortering klein en grijs. */
+/* The "Relevant" sort control: small and grey. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child button:has(svg[data-icon="icon-chevron-down-sm"]) {
   font-size: 13px;
   color: rgba(255, 255, 255, 0.5) !important;
 }
 
-/* ---- Reactiebalk: één compacte glazen regel ---- */
+/* ---- Reply box: one compact glass row ---- */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child .-mx-horizontal {
-  display: none; /* lijn boven de reactiebalk */
+  display: none; /* line above the reply box */
 }
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden form > div {
   align-items: center;
@@ -172,7 +174,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   font-size: 14px !important;
 }
 
-/* ---- Deelknop: X's papieren-vliegtuigje uit de mobiele mediaviewer ---- */
+/* ---- Share button: the paper-plane icon from X's media viewer ---- */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden svg:has(> use[href="#icon-share-ios"]) {
   background: currentColor;
   -webkit-mask: var(--xloops-share-icon) center / contain no-repeat;
@@ -182,7 +184,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   display: none;
 }
 
-/* ---- Reacties: kleiner en rustiger, zodat je meer kunt lezen ---- */
+/* ---- Replies: smaller and calmer, so more fits on screen ---- */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) [role="article"] {
   padding: 10px 14px !important;
 }
@@ -198,7 +200,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   height: 32px !important;
 }
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) .-ms-12 {
-  margin-inline-start: -40px !important; /* avatar (32px) + tussenruimte (8px) */
+  margin-inline-start: -40px !important; /* avatar (32px) + gap (8px) */
 }
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) .text-body {
   font-size: 14px;
@@ -207,7 +209,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) .gap-3 {
   gap: 6px !important;
 }
-/* Actieknoppen en "…" gedimd; volledig zichtbaar als je over de reactie gaat. */
+/* Action buttons and "…" are dimmed; fully visible when hovering the reply. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) [role="group"],
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) button.h-8 {
   opacity: 0.35;
@@ -222,14 +224,13 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   height: 16px !important;
 }
 
-/* ================= Videospeler ================= */
+/* ================= Video player ================= */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 div:has(> video) {
   border-radius: 16px;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 24px 80px rgba(0, 0, 0, 0.55);
 }
-/* In beeld alleen de voortgangsbalk. Pauzeren en afspelen doe je door op de
-   video te klikken (dat doet X zelf al). Pauze-/playknop, volledig scherm en
-   de resterende tijd gaan weg. */
+/* Only the progress bar on the video. Click the video to pause or play.
+   The play/pause button, full-screen button and remaining time are hidden. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) [aria-label="Video controls"] > div:last-child > button {
   display: none !important;
 }
@@ -239,8 +240,8 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) [aria-labe
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) [aria-label="Video controls"] .x-button {
   border-radius: 9999px !important;
 }
-/* Geluid, snelheid en ondertiteling: naar de knoppen bovenin, links van de drie puntjes.
-   Ze staan in elke slide; alleen die van de huidige video wordt getoond. */
+/* Volume, speed and captions move to the top bar, left of the "…" button.
+   Every slide has them; only the current video's set is shown. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current [aria-label="Video controls"] .ms-auto {
   position: fixed;
   top: 12px;
@@ -262,7 +263,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .snap-star
 @keyframes xloops-fade {
   from { opacity: 0; }
 }
-/* Knoppen bovenin (sluiten, menu, paneel) als ronde glazen knoppen. */
+/* Top buttons (close, menu, panel) as round glass buttons. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 button.x-button.h-12 {
   background: rgba(255, 255, 255, 0.08) !important;
   backdrop-filter: blur(16px);
@@ -275,15 +276,15 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   transform: scale(1.06);
 }
 
-/* ================= Animaties ================= */
-/* Nieuwe video schuift zacht in beeld. */
+/* ================= Animations ================= */
+/* A new video slides in softly. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current div:has(> video) {
   animation: xloops-enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes xloops-enter {
   from { transform: scale(0.94); opacity: 0.4; }
 }
-/* Knoppenbalk en avatar komen er per icoon achteraan in. */
+/* The rail and avatar animate in one icon after another. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current .xloops-rail > *,
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current .xloops-rail > .contents > * {
   animation: xloops-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
@@ -297,11 +298,11 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-cu
 @keyframes xloops-rise {
   from { transform: translateY(12px); opacity: 0; }
 }
-/* Achtergrond vloeit over naar de volgende video. */
+/* The background cross-fades to the next video. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0::before {
   transition: background-image 0.6s ease;
 }
-/* Dubbelklik = like: een hartje dat opspringt en wegzweeft, in X's like-roze. */
+/* Double-click = like: a heart that pops and floats away, in X's like pink. */
 .xloops-heart {
   position: absolute;
   width: 96px;
@@ -328,7 +329,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   .xloops-heart { animation: none !important; }
 }
 
-/* ================= Knoppenbalk rechts ================= */
+/* ================= Button rail (right of the video) ================= */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-rail {
   background: transparent !important;
   padding: 0 !important;
@@ -341,7 +342,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-ra
   padding: 0 !important;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
 }
-/* Geen X-blauw bij hover: gewoon wit blijven. Like (roze) en repost (groen) houden X's kleur. */
+/* No X blue on hover: stay white. Like (pink) and repost (green) keep X's colours. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-rail [class*="hover:text-brand"]:hover {
   color: #fff !important;
 }
@@ -365,7 +366,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-ra
   transform: scale(0.9);
 }
 
-/* Avatar met volgknopje bovenaan de balk. */
+/* Avatar with a follow button at the top of the rail. */
 .xloops-avatar {
   position: relative;
   display: block;
@@ -393,7 +394,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-ra
   border: 0;
   border-radius: 9999px;
   padding: 0;
-  background: #fff;   /* zelfde als X's primaire knop */
+  background: #fff;   /* same as X's primary button */
   color: #0f1419;
   cursor: pointer;
   transition: transform 0.15s ease;
@@ -401,17 +402,17 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-ra
 .xloops-follow svg { width: 12px; height: 12px; }
 .xloops-follow:hover { transform: translateX(-50%) scale(1.15); }
 
-/* ================= Altijd zichtbaar =================
-   X verbergt de bediening na een paar seconden. De knoppen bovenin (snelheid,
-   geluid, ondertiteling, drie puntjes) en de voortgangsbalk blijven staan. */
+/* ================= Always visible =================
+   X hides its controls after a few seconds. The top buttons (speed, volume,
+   captions, "…") and the progress bar stay visible. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current div:has(> div > [aria-label="Video controls"]),
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 div[class*="in-data-overlay-hidden:opacity-0"]:has(button.x-button.h-12) {
   opacity: 1 !important;
-  /* géén pointer-events: deze laag ligt over de hele video en ving alle klikken */
+  /* no pointer events: this layer covers the whole video and used to catch every click */
 }
 
-/* ================= Ondertiteling =================
-   Rustig en goed leesbaar, onderin de video (plek wordt in het script gezet). */
+/* ================= Captions =================
+   Calm and readable, at the bottom of the picture (positioned by captions.js). */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 video::cue {
   opacity: 1 !important;
   color: #fff;
@@ -420,26 +421,26 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   text-shadow: none;
 }
 
-/* ================= Eén drie-puntenmenu =================
-   Het menu van de video bevat al alle post-opties, dus de drie puntjes in de
-   kaart van de post zelf zijn dubbel en gaan weg. */
+/* ================= One "…" menu =================
+   The video menu already holds every post option, so the "…" button inside the
+   post card is a duplicate and is hidden. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child article button[aria-label="More"],
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child article button:has(svg[data-icon="icon-more"]) {
   display: none !important;
 }
-/* Het menu: donker glas, met post-opties en video-opties als twee blokken. */
-/* Schakelaars wit in plaats van X-blauw: wit spoor met een donker bolletje als ze aan staan. */
+/* The menu: dark glass, with post options and video options as two groups. */
+/* Switches white instead of X blue: a white track with a dark knob when on. */
 
-/* X kan het paneel ook óver de video leggen ("View post"); dan dekt het de knoppen
-   bovenin af. Wij zetten het altijd naast de video. */
+/* X can also lay the panel over the video ("View post"), covering the top
+   buttons. We always place it beside the video. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden[class*="-ms-["] {
   margin-inline-start: 0 !important;
   pointer-events: auto !important;
 }
 
-/* ================= Paneel in- en uitklappen =================
-   X schuift het paneel weg en springt daarna in één keer naar breedte 0.
-   Wij laten de breedte meelopen, zodat de video vloeiend mee groeit en krimpt. */
+/* ================= Opening and closing the panel =================
+   X slides the panel away and then jumps to width 0 in one step. We animate
+   the width too, so the video grows and shrinks smoothly with it. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden {
   transition: width 0.42s cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -460,18 +461,18 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
 }
 
 /* ================= Fixes 1.4 ================= */
-/* Gesloten paneel: alleen de video en de zijbalk rechts. Naam, volgknop en tekst
-   onderin de video zijn dubbel (staan al in de zijbalk en in het paneel). */
+/* Panel closed: only the video and the rail. The name, follow button and text at
+   the bottom of the video are duplicates (already in the rail and the panel). */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-caption {
   display: none !important;
 }
-/* Geen wit focuskader om de video na spatie of klikken. */
+/* No white focus ring around the video after Space or a click. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 :is(div, section, video, [tabindex]):focus,
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 :is(div, section, video, [tabindex]):focus-visible {
   outline: none !important;
   box-shadow: none;
 }
-/* Kaart: zelfde donkere glas en ronding als de video, dicht ertegenaan. */
+/* Card: same dark glass and corner radius as the video, close beside it. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden > div {
   padding: 12px 12px 12px 4px;
 }
@@ -479,15 +480,15 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   background: rgba(12, 12, 14, 0.62) !important;
   border-radius: 16px;
 }
-/* Menu: geen schuifbalk en geen losse donkere kop. */
+/* Menu: no scrollbar and no separate dark header. */
 
 /* ================= Fixes 1.5 ================= */
-/* Hele bedieningslaag (knoppen rechts, balk, knoppen bovenin) altijd zichtbaar,
-   ook als X hem na een paar seconden "verbergt". Het bijschrift blijft weg. */
+/* The whole control layer (rail, progress bar, top buttons) stays visible,
+   even when X "hides" it after a few seconds. The caption stays hidden. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 .snap-start [class*="in-data-overlay-hidden:opacity-0"] {
   opacity: 1 !important;
 }
-/* Flits bij pauzeren/afspelen. */
+/* Flash when pausing/playing. */
 .xloops-flash {
   position: absolute;
   left: 50%;
@@ -515,31 +516,31 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   70% { opacity: 1; }
   100% { opacity: 0; transform: scale(1.1); }
 }
-/* Menu: één effen achtergrond, zodat de vastzittende kop geen donker blok meer is. */
-/* In-/uitklapknop op dezelfde hoogte als de knoppen ernaast. */
+/* Menu: one flat background, so the sticky header is no longer a dark block. */
+/* Panel toggle at the same height as the buttons next to it. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 div:has(> button svg[data-icon^="icon-double-chevron"]) {
   top: 12px !important;
   margin-top: 0 !important;
   transform: none !important;
 }
 
-/* 1.6: X toont soms een tweede, lager geplaatste "View post"-knop (in het
-   ingeklapte paneel). Alleen de knop rechtsboven, in lijn met de rest, blijft. */
+/* 1.6: X sometimes shows a second, lower "View post" button (in the collapsed
+   panel). Only the top-right one, in line with the rest, is kept. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video))
   main > div.fixed.inset-0:has(.absolute.end-3.top-3 > button svg[data-icon="icon-double-chevron-left"])
   button:has(svg[data-icon="icon-double-chevron-left"]):not(.absolute.end-3.top-3 > button) {
   display: none !important;
 }
 
-/* De container van de in-/uitklapknop is ook een kind van main > div.fixed.inset-0 > div.shrink-0.overflow-hidden en kreeg
-   daardoor de 12px kaart-padding: de knop stond lager dan de rest. */
+/* The panel toggle's container is also a child of main > div.fixed.inset-0 > div.shrink-0.overflow-hidden
+   and so got the 12px card padding, which put the button lower than the rest. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden > div:has(> button svg[data-icon^="icon-double-chevron"]) {
   padding: 0 !important;
 }
 
-/* ================= Settings-menu (1.8) =================
-   Herkend aan de afspeelsnelheid-rij, dus meteen gestyled (zonder te wachten op JS).
-   Twee groepen: post-acties en video-instellingen, elk als eigen blok. */
+/* ================= Settings menu (1.8) =================
+   Recognised by its playback-speed row, so it is styled at once (no waiting for JS).
+   Two groups: post actions and video settings, each as its own block. */
 [role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) {
   --x-modal-bg: rgb(22, 22, 26);
   --x-modal-pad: 14px;
@@ -587,7 +588,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   background: transparent !important;
   gap: 2px;
 }
-/* elke rij een eigen vlakje; groepen afgerond aan boven- en onderkant */
+/* every row its own surface; groups rounded at the top and bottom */
 [role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li {
   background: rgba(255, 255, 255, 0.045);
   border: 0 !important;
@@ -626,12 +627,12 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   height: 20px !important;
   color: rgba(255, 255, 255, 0.7);
 }
-/* waarde rechts (1x, Auto) gedempt */
+/* value on the right (1x, Auto) muted */
 [role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li .text-secondary {
   color: rgba(255, 255, 255, 0.45) !important;
   font-size: 14px !important;
 }
-/* Blokkeren en melden in zacht rood */
+/* Block and report in a soft red */
 [role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(svg[data-icon*="block"]),
 [role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(svg[data-icon*="flag"]),
 [role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(svg[data-icon*="report"]) {
@@ -640,7 +641,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
 [role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:is(:has(svg[data-icon*="block"]), :has(svg[data-icon*="flag"]), :has(svg[data-icon*="report"])) svg {
   color: rgb(255, 105, 105) !important;
 }
-/* schakelaars: wit aan, grijs uit */
+/* switches: white when on, grey when off */
 [role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) [role="switch"][data-checked] > span {
   background: #fff !important;
 }
@@ -651,16 +652,16 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   background: rgba(255, 255, 255, 0.18) !important;
 }
 
-/* Volg-knopje: na volgen een vinkje (gedempt, zoals Douyin). */
+/* Follow button: a check mark after following (muted). */
 .xloops-follow[data-state="following"] {
   background: rgba(255, 255, 255, 0.92);
   color: #0f1419;
 }
 .xloops-follow[data-state="following"] svg { width: 11px; height: 11px; }
 
-/* ================= Volgorde in de rail =================
-   Profielfoto, likes, reacties, reposts, bladwijzer, delen. Weergaven zitten
-   in de kaart rechts, niet in de rail. */
+/* ================= Rail order =================
+   Profile photo, likes, replies, reposts, bookmark, share. Views are shown in
+   the card on the right, not in the rail. */
 .xloops-rail > .xloops-avatar { order: 0; }
 .xloops-rail > .contents > :is(:nth-child(3), :has([aria-label$="Like"]), :has([aria-label$="Liked"]), :has([aria-label*="Unlike"])) { order: 1; }
 .xloops-rail > .contents > :is(:nth-child(1), :has([aria-label$="Reply"])) { order: 2; }
@@ -668,7 +669,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
 .xloops-rail > .contents > :is(:nth-child(5), :has([aria-label*="ookmark"])) { order: 4; }
 .xloops-rail > .contents > :is(:nth-child(6), [aria-label="Share"], :has([aria-label="Share"])) { order: 5; }
 .xloops-rail > .contents > :is(:nth-child(4), :has([aria-label*="analytics"])) { display: none !important; }
-/* Schakelrijen (Auto-advance, Loop): de li heeft zelf al padding, het label niet nog eens. */
+/* Switch rows (Auto-advance, Loop): the li already has padding, so the label needs none. */
 [role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(> label) {
   min-height: 46px;
   padding: 0 14px !important;
@@ -682,18 +683,18 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
 }
 
 /* ================= 1.9 ================= */
-/* Geen "Discover more" onder de reacties. */
+/* No "Discover more" below the replies. */
 .xloops-discover,
 .xloops-discover ~ li {
   display: none !important;
 }
-/* Geen "View quotes": dat zou de videofeed verlaten. */
+/* No "View quotes": it would leave the video feed. */
 html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden a[href$="/quotes"] {
   display: none !important;
 }
 
-/* Settings: alle rijen gelijk. Schakelrijen hadden een eigen afronding (rounded)
-   en hover alleen op het label; nu net als de andere rijen. */
+/* Settings: all rows alike. Switch rows had their own rounding and hovered only
+   on the label; now they match the other rows. */
 [role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li {
   border-radius: 0 !important;
   color: rgb(231, 233, 234);
@@ -725,7 +726,7 @@ html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div
   background: rgba(255, 255, 255, 0.06) !important;
 }
 
-/* PiP-video buiten X's viewer: onzichtbaar op de pagina, speelt zwevend verder. */
+/* PiP video outside X's viewer: invisible on the page, keeps playing in the floating window. */
 #xloops-pip-holder {
   position: fixed;
   left: 0;
