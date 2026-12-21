@@ -1,0 +1,738 @@
+/* ReVine: een rustigere, Douyin-achtige stijl voor X's eigen videofeed.
+   Alles in de feed hangt onder html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) (alleen actief op /mediaviewer).
+   Bewust geen eigen accentkleur: wit, zwart en de kleuren die X zelf gebruikt. */
+
+/* ================= Zijbalk-icoon ================= */
+.xloops-logo {
+  display: block;
+  width: 26px;
+  height: 26px;
+  background: currentColor;
+  -webkit-mask: var(--xloops-logo-url) center / contain no-repeat;
+  mask: var(--xloops-logo-url) center / contain no-repeat;
+}
+
+/* ================= Achtergrond ================= */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 {
+  background: #000 !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0::before {
+  content: "";
+  position: absolute;
+  inset: -80px;
+  background-image: var(--xloops-poster, none);
+  background-size: cover;
+  background-position: center;
+  filter: blur(60px) saturate(1.1) brightness(0.35);
+  transform: scale(1.15);
+  z-index: -1; /* de viewer is fixed en dus een eigen stapellaag */
+  pointer-events: none;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 .bg-black:not(:has(> video)) {
+  background-color: transparent !important;
+}
+
+/* ================= Video ================= */
+/* De voortgangsbalk blijft dun zichtbaar en wordt dikker bij hover. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) [aria-label="Video controls"] [role="group"][aria-label] {
+  --scrubber-track-height: 2px;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .snap-start:hover [aria-label="Video controls"] [role="group"][aria-label] {
+  --scrubber-track-height: 4px;
+}
+
+/* ================= Bijschrift van de video af =================
+   Zolang X's eigen tweetpaneel rechts open is (tweet + reacties), staat daar
+   al alle informatie. Dan tonen we op de video alleen nog de video zelf. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-panel .xloops-caption {
+  display: none !important;
+}
+/* Met het paneel open staan like/repost/enz. al in het paneel: knoppenbalk weg. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-panel div:has(> .xloops-rail) {
+  display: none !important;
+}
+
+/* ================= Tweet- en reactiepaneel rechts =================
+   X's eigen paneel, maar als zwevende glazen kaart over de vervaagde achtergrond. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden > div {
+  padding: 12px 12px 12px 0;
+  box-sizing: border-box;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden > div > div {
+  background: rgba(18, 18, 22, 0.55) !important;
+  backdrop-filter: blur(32px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  animation: xloops-side-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes xloops-side-in {
+  from { transform: translateX(24px); opacity: 0; }
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden .bg-primary {
+  background: transparent !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden .border-divider,
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden .border-b,
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden .border-t {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden * {
+  scrollbar-width: none;
+}
+/* Hoofd-tweet bovenaan iets meer lucht en een eigen vlak. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child {
+  background: rgba(255, 255, 255, 0.03);
+}
+/* Geen X-blauw voor links, mentions en hashtags: wit met een subtiele onderstreping. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden .xloops-bluelink {
+  color: #fff !important;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-underline-offset: 3px;
+}
+/* Scrollen in het paneel blijft in het paneel. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden .w-full {
+  overscroll-behavior: contain;
+}
+/* Geen Grok-knop en geen blauwe hover-vlakken in de kaart. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden button:has(svg[data-icon="icon-logo-grok"]) {
+  display: none !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden [class*="hover:text-brand"]:hover {
+  color: #fff !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden .x-engagement-pill::before {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ---- Hoofd-tweet: tijd, datum, views en tellers rustiger ---- */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child article .text-secondary.flex.shrink {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child article .text-secondary.flex.shrink .text-primary {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child article .mt-3 {
+  margin-top: 4px !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child [role="group"] {
+  height: auto !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child [role="group"] .x-engagement-pill {
+  height: 32px !important;
+  padding-inline: 8px !important;
+  color: rgba(255, 255, 255, 0.75);
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child [role="group"] .x-engagement-pill > :first-child {
+  width: 18px !important;
+  height: 18px !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child [role="group"] .tabular-nums {
+  font-size: 13px;
+  font-weight: 600;
+}
+/* "Relevant"-sortering klein en grijs. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child button:has(svg[data-icon="icon-chevron-down-sm"]) {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* ---- Reactiebalk: één compacte glazen regel ---- */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child .-mx-horizontal {
+  display: none; /* lijn boven de reactiebalk */
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden form > div {
+  align-items: center;
+  gap: 8px !important;
+  padding: 5px 5px 5px 6px !important;
+  margin: 4px 0 2px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 20px;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden form .x-avatar {
+  width: 26px !important;
+  height: 26px !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden form textarea,
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden form .letterforms-chirp {
+  font-size: 14px !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden form button.h-9 {
+  height: 30px !important;
+  padding-inline: 14px !important;
+  font-size: 14px !important;
+}
+
+/* ---- Deelknop: X's papieren-vliegtuigje uit de mobiele mediaviewer ---- */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden svg:has(> use[href="#icon-share-ios"]) {
+  background: currentColor;
+  -webkit-mask: var(--xloops-share-icon) center / contain no-repeat;
+  mask: var(--xloops-share-icon) center / contain no-repeat;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden svg:has(> use[href="#icon-share-ios"]) > * {
+  display: none;
+}
+
+/* ---- Reacties: kleiner en rustiger, zodat je meer kunt lezen ---- */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) [role="article"] {
+  padding: 10px 14px !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) article {
+  gap: 2px !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) .w-10 {
+  width: 32px !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) .size-10,
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) .x-avatar {
+  width: 32px !important;
+  height: 32px !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) .-ms-12 {
+  margin-inline-start: -40px !important; /* avatar (32px) + tussenruimte (8px) */
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) .text-body {
+  font-size: 14px;
+  line-height: 1.35;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) .gap-3 {
+  gap: 6px !important;
+}
+/* Actieknoppen en "…" gedimd; volledig zichtbaar als je over de reactie gaat. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) [role="group"],
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) button.h-8 {
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child):hover [role="group"],
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child):hover button.h-8 {
+  opacity: 1;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:not(:first-child) [role="group"] .x-engagement-pill > :first-child {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* ================= Videospeler ================= */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 div:has(> video) {
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 24px 80px rgba(0, 0, 0, 0.55);
+}
+/* In beeld alleen de voortgangsbalk. Pauzeren en afspelen doe je door op de
+   video te klikken (dat doet X zelf al). Pauze-/playknop, volledig scherm en
+   de resterende tijd gaan weg. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) [aria-label="Video controls"] > div:last-child > button {
+  display: none !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) [aria-label="Video controls"] button:has(svg[data-icon="icon-expand"]) {
+  display: none !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) [aria-label="Video controls"] .x-button {
+  border-radius: 9999px !important;
+}
+/* Geluid, snelheid en ondertiteling: naar de knoppen bovenin, links van de drie puntjes.
+   Ze staan in elke slide; alleen die van de huidige video wordt getoond. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current [aria-label="Video controls"] .ms-auto {
+  position: fixed;
+  top: 12px;
+  right: 124px;
+  z-index: 20;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  animation: xloops-fade 0.3s ease;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .snap-start:not(.xloops-current) [aria-label="Video controls"] .ms-auto {
+  display: none !important;
+}
+@keyframes xloops-fade {
+  from { opacity: 0; }
+}
+/* Knoppen bovenin (sluiten, menu, paneel) als ronde glazen knoppen. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 button.x-button.h-12 {
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 9999px !important;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 button.x-button.h-12:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  transform: scale(1.06);
+}
+
+/* ================= Animaties ================= */
+/* Nieuwe video schuift zacht in beeld. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current div:has(> video) {
+  animation: xloops-enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes xloops-enter {
+  from { transform: scale(0.94); opacity: 0.4; }
+}
+/* Knoppenbalk en avatar komen er per icoon achteraan in. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current .xloops-rail > *,
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current .xloops-rail > .contents > * {
+  animation: xloops-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current .xloops-rail > .contents > :nth-child(1) { animation-delay: 0.04s; }
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current .xloops-rail > .contents > :nth-child(2) { animation-delay: 0.08s; }
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current .xloops-rail > .contents > :nth-child(3) { animation-delay: 0.12s; }
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current .xloops-rail > .contents > :nth-child(4) { animation-delay: 0.16s; }
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current .xloops-rail > .contents > :nth-child(5) { animation-delay: 0.2s; }
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current .xloops-rail > .contents > :nth-child(6) { animation-delay: 0.24s; }
+@keyframes xloops-rise {
+  from { transform: translateY(12px); opacity: 0; }
+}
+/* Achtergrond vloeit over naar de volgende video. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0::before {
+  transition: background-image 0.6s ease;
+}
+/* Dubbelklik = like: een hartje dat opspringt en wegzweeft, in X's like-roze. */
+.xloops-heart {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  background: rgb(249, 24, 128);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.6 10.6 20.3C5.4 15.6 2 12.5 2 8.6 2 5.5 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.5 22 8.6c0 3.9-3.4 7-8.6 11.7z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.6 10.6 20.3C5.4 15.6 2 12.5 2 8.6 2 5.5 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.5 22 8.6c0 3.9-3.4 7-8.6 11.7z'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+  z-index: 5;
+  animation: xloops-heart 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes xloops-heart {
+  0%   { transform: scale(0.2) rotate(var(--r, 0deg)); opacity: 0; }
+  20%  { transform: scale(1.15) rotate(var(--r, 0deg)); opacity: 1; }
+  35%  { transform: scale(0.95) rotate(var(--r, 0deg)); }
+  60%  { transform: scale(1) rotate(var(--r, 0deg)); opacity: 1; }
+  100% { transform: translateY(-120px) scale(1.4) rotate(var(--r, 0deg)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current div:has(> video),
+  html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current .xloops-rail > *,
+  html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current .xloops-rail > .contents > *,
+  .xloops-heart { animation: none !important; }
+}
+
+/* ================= Knoppenbalk rechts ================= */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-rail {
+  background: transparent !important;
+  padding: 0 !important;
+  gap: 18px !important;
+  align-items: center;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-rail .x-engagement-button {
+  background: transparent !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+/* Geen X-blauw bij hover: gewoon wit blijven. Like (roze) en repost (groen) houden X's kleur. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-rail [class*="hover:text-brand"]:hover {
+  color: #fff !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-rail .x-engagement-pill {
+  flex-direction: column !important;
+  height: auto !important;
+  gap: 4px !important;
+  padding: 0 !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-rail .x-engagement-pill > :first-child {
+  width: 28px !important;
+  height: 28px !important;
+  transition: transform 0.15s ease;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-rail .x-engagement-button:hover .x-engagement-pill > :first-child {
+  transform: scale(1.1);
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-rail .x-engagement-button:active .x-engagement-pill > :first-child {
+  transform: scale(0.9);
+}
+
+/* Avatar met volgknopje bovenaan de balk. */
+.xloops-avatar {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 6px;
+}
+.xloops-avatar img {
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  border: 1.5px solid #fff;
+  object-fit: cover;
+  box-sizing: border-box;
+}
+.xloops-follow {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 9999px;
+  padding: 0;
+  background: #fff;   /* zelfde als X's primaire knop */
+  color: #0f1419;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.xloops-follow svg { width: 12px; height: 12px; }
+.xloops-follow:hover { transform: translateX(-50%) scale(1.15); }
+
+/* ================= Altijd zichtbaar =================
+   X verbergt de bediening na een paar seconden. De knoppen bovenin (snelheid,
+   geluid, ondertiteling, drie puntjes) en de voortgangsbalk blijven staan. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-current div:has(> div > [aria-label="Video controls"]),
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 div[class*="in-data-overlay-hidden:opacity-0"]:has(button.x-button.h-12) {
+  opacity: 1 !important;
+  /* géén pointer-events: deze laag ligt over de hele video en ving alle klikken */
+}
+
+/* ================= Ondertiteling =================
+   Rustig en goed leesbaar, onderin de video (plek wordt in het script gezet). */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 video::cue {
+  opacity: 1 !important;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  font: 600 22px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  text-shadow: none;
+}
+
+/* ================= Eén drie-puntenmenu =================
+   Het menu van de video bevat al alle post-opties, dus de drie puntjes in de
+   kaart van de post zelf zijn dubbel en gaan weg. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child article button[aria-label="More"],
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden ul > li:first-child article button:has(svg[data-icon="icon-more"]) {
+  display: none !important;
+}
+/* Het menu: donker glas, met post-opties en video-opties als twee blokken. */
+/* Schakelaars wit in plaats van X-blauw: wit spoor met een donker bolletje als ze aan staan. */
+
+/* X kan het paneel ook óver de video leggen ("View post"); dan dekt het de knoppen
+   bovenin af. Wij zetten het altijd naast de video. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden[class*="-ms-["] {
+  margin-inline-start: 0 !important;
+  pointer-events: auto !important;
+}
+
+/* ================= Paneel in- en uitklappen =================
+   X schuift het paneel weg en springt daarna in één keer naar breedte 0.
+   Wij laten de breedte meelopen, zodat de video vloeiend mee groeit en krimpt. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden {
+  transition: width 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden[inert] {
+  width: 0 !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden > div {
+  transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.3s ease !important;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden[inert] > div {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden,
+  html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden > div {
+    transition: none !important;
+  }
+}
+
+/* ================= Fixes 1.4 ================= */
+/* Gesloten paneel: alleen de video en de zijbalk rechts. Naam, volgknop en tekst
+   onderin de video zijn dubbel (staan al in de zijbalk en in het paneel). */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) .xloops-caption {
+  display: none !important;
+}
+/* Geen wit focuskader om de video na spatie of klikken. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 :is(div, section, video, [tabindex]):focus,
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 :is(div, section, video, [tabindex]):focus-visible {
+  outline: none !important;
+  box-shadow: none;
+}
+/* Kaart: zelfde donkere glas en ronding als de video, dicht ertegenaan. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden > div {
+  padding: 12px 12px 12px 4px;
+}
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden > div > div {
+  background: rgba(12, 12, 14, 0.62) !important;
+  border-radius: 16px;
+}
+/* Menu: geen schuifbalk en geen losse donkere kop. */
+
+/* ================= Fixes 1.5 ================= */
+/* Hele bedieningslaag (knoppen rechts, balk, knoppen bovenin) altijd zichtbaar,
+   ook als X hem na een paar seconden "verbergt". Het bijschrift blijft weg. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 .snap-start [class*="in-data-overlay-hidden:opacity-0"] {
+  opacity: 1 !important;
+}
+/* Flits bij pauzeren/afspelen. */
+.xloops-flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  pointer-events: none;
+  animation: xloops-flash 0.7s ease forwards;
+}
+.xloops-flash svg {
+  width: 30px;
+  height: 30px;
+}
+@keyframes xloops-flash {
+  0% { opacity: 0; transform: scale(0.8); }
+  15% { opacity: 1; transform: scale(1); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+/* Menu: één effen achtergrond, zodat de vastzittende kop geen donker blok meer is. */
+/* In-/uitklapknop op dezelfde hoogte als de knoppen ernaast. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 div:has(> button svg[data-icon^="icon-double-chevron"]) {
+  top: 12px !important;
+  margin-top: 0 !important;
+  transform: none !important;
+}
+
+/* 1.6: X toont soms een tweede, lager geplaatste "View post"-knop (in het
+   ingeklapte paneel). Alleen de knop rechtsboven, in lijn met de rest, blijft. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video))
+  main > div.fixed.inset-0:has(.absolute.end-3.top-3 > button svg[data-icon="icon-double-chevron-left"])
+  button:has(svg[data-icon="icon-double-chevron-left"]):not(.absolute.end-3.top-3 > button) {
+  display: none !important;
+}
+
+/* De container van de in-/uitklapknop is ook een kind van main > div.fixed.inset-0 > div.shrink-0.overflow-hidden en kreeg
+   daardoor de 12px kaart-padding: de knop stond lager dan de rest. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden > div:has(> button svg[data-icon^="icon-double-chevron"]) {
+  padding: 0 !important;
+}
+
+/* ================= Settings-menu (1.8) =================
+   Herkend aan de afspeelsnelheid-rij, dus meteen gestyled (zonder te wachten op JS).
+   Twee groepen: post-acties en video-instellingen, elk als eigen blok. */
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) {
+  --x-modal-bg: rgb(22, 22, 26);
+  --x-modal-pad: 14px;
+  width: 340px !important;
+  max-width: calc(100vw - 32px) !important;
+  background: rgb(22, 22, 26) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 22px !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+  animation: xloops-menu-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes xloops-menu-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]),
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) * {
+  scrollbar-width: none;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) [data-slot="xds-modal-header"] {
+  background: transparent !important;
+  padding: 16px 0 10px !important;
+  align-items: center;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) [data-slot="xds-modal-header"] h2 {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) [data-slot="xds-modal-header"] button {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) [data-slot="xds-modal-header"] button svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) [data-slot="xds-modal-body"]:last-child {
+  padding-bottom: 14px !important;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) ul {
+  background: transparent !important;
+  gap: 2px;
+}
+/* elke rij een eigen vlakje; groepen afgerond aan boven- en onderkant */
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li {
+  background: rgba(255, 255, 255, 0.045);
+  border: 0 !important;
+  overflow: hidden;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:first-child,
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(svg[data-icon="icon-play-speed-circle"]) {
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:last-child,
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(+ li svg[data-icon="icon-play-speed-circle"]) {
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(svg[data-icon="icon-play-speed-circle"]) {
+  margin-top: 12px;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li > button,
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li > label,
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li > div {
+  min-height: 46px;
+  padding: 0 14px !important;
+  gap: 12px !important;
+  border-radius: 0 !important;
+  font-size: 15px !important;
+  font-weight: 500;
+  background: transparent !important;
+  transition: background 0.12s ease;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li > :is(button, label, div):hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li svg:not([role="switch"] svg) {
+  width: 20px !important;
+  height: 20px !important;
+  color: rgba(255, 255, 255, 0.7);
+}
+/* waarde rechts (1x, Auto) gedempt */
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li .text-secondary {
+  color: rgba(255, 255, 255, 0.45) !important;
+  font-size: 14px !important;
+}
+/* Blokkeren en melden in zacht rood */
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(svg[data-icon*="block"]),
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(svg[data-icon*="flag"]),
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(svg[data-icon*="report"]) {
+  color: rgb(255, 105, 105);
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:is(:has(svg[data-icon*="block"]), :has(svg[data-icon*="flag"]), :has(svg[data-icon*="report"])) svg {
+  color: rgb(255, 105, 105) !important;
+}
+/* schakelaars: wit aan, grijs uit */
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) [role="switch"][data-checked] > span {
+  background: #fff !important;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) [role="switch"][data-checked] > span > span {
+  background: #0f1419 !important;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) [role="switch"][data-unchecked] > span {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Volg-knopje: na volgen een vinkje (gedempt, zoals Douyin). */
+.xloops-follow[data-state="following"] {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f1419;
+}
+.xloops-follow[data-state="following"] svg { width: 11px; height: 11px; }
+
+/* ================= Volgorde in de rail =================
+   Profielfoto, likes, reacties, reposts, bladwijzer, delen. Weergaven zitten
+   in de kaart rechts, niet in de rail. */
+.xloops-rail > .xloops-avatar { order: 0; }
+.xloops-rail > .contents > :is(:nth-child(3), :has([aria-label$="Like"]), :has([aria-label$="Liked"]), :has([aria-label*="Unlike"])) { order: 1; }
+.xloops-rail > .contents > :is(:nth-child(1), :has([aria-label$="Reply"])) { order: 2; }
+.xloops-rail > .contents > :is(:nth-child(2), :has([aria-label$="Repost"]), :has([aria-label$="Reposted"])) { order: 3; }
+.xloops-rail > .contents > :is(:nth-child(5), :has([aria-label*="ookmark"])) { order: 4; }
+.xloops-rail > .contents > :is(:nth-child(6), [aria-label="Share"], :has([aria-label="Share"])) { order: 5; }
+.xloops-rail > .contents > :is(:nth-child(4), :has([aria-label*="analytics"])) { display: none !important; }
+/* Schakelrijen (Auto-advance, Loop): de li heeft zelf al padding, het label niet nog eens. */
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(> label) {
+  min-height: 46px;
+  padding: 0 14px !important;
+  gap: 12px !important;
+  font-size: 15px !important;
+  font-weight: 500;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li > label {
+  padding: 0 !important;
+  min-height: 46px;
+}
+
+/* ================= 1.9 ================= */
+/* Geen "Discover more" onder de reacties. */
+.xloops-discover,
+.xloops-discover ~ li {
+  display: none !important;
+}
+/* Geen "View quotes": dat zou de videofeed verlaten. */
+html:is(.xloops-on, :has(main > div.fixed.inset-0 .snap-start video)) main > div.fixed.inset-0 > div.shrink-0.overflow-hidden a[href$="/quotes"] {
+  display: none !important;
+}
+
+/* Settings: alle rijen gelijk. Schakelrijen hadden een eigen afronding (rounded)
+   en hover alleen op het label; nu net als de andere rijen. */
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li {
+  border-radius: 0 !important;
+  color: rgb(231, 233, 234);
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:first-child,
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(svg[data-icon="icon-play-speed-circle"]) {
+  border-top-left-radius: 14px !important;
+  border-top-right-radius: 14px !important;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:last-child,
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(+ li svg[data-icon="icon-play-speed-circle"]) {
+  border-bottom-left-radius: 14px !important;
+  border-bottom-right-radius: 14px !important;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(> label) {
+  transition: background 0.12s ease;
+  cursor: pointer;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li:has(> label):hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li > label,
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li > label:hover {
+  background: transparent !important;
+  color: inherit !important;
+  font: inherit !important;
+}
+[role="dialog"]:has(svg[data-icon="icon-play-speed-circle"]) li > :is(button, div):hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* PiP-video buiten X's viewer: onzichtbaar op de pagina, speelt zwevend verder. */
+#xloops-pip-holder {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
